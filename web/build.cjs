@@ -61,6 +61,21 @@ for (const [label, count] of [
 ])
   edit(page, label, label.replace('Emacs', 'Neovim'), count)
 
+// Only offer Preview when it would change the displayed note.
+edit(page, 'scope:j,target:$e,background:', 'scope:j,target:$e,previewNodeId:we?.id,background:')
+edit(
+  page,
+  '(0,re.jsx)(A.sN,{icon:(0,re.jsx)(V.ViewIcon,{}),onClick:function(){u(r)},children:"Preview"})',
+  'r&&r.id!==e.previewNodeId&&(0,re.jsx)(A.sN,{icon:(0,re.jsx)(V.ViewIcon,{}),onClick:function(){u(r)},children:"Preview"})',
+)
+
+// Keep the theme list scrollable independently of the settings panel.
+edit(
+  page,
+  'minW:10,zIndex:"popover",bgColor:"gray.200",children:[(0,re.jsx)(A.sN,{onClick:function(){return""},justifyContent:"space-between",alignItems:"center",display:"flex",children:(0,re.jsx)(d.Box,{height:6,width:6})}),Object.keys(It.n)',
+  'minW:10,maxH:"min(40vh, 18rem)",overflowY:"auto",overscrollBehaviorY:"contain",zIndex:"popover",bgColor:"gray.200",children:[Object.keys(It.n)',
+)
+
 // The umbrella graph dependency registers VR-only A-Frame plugins on import.
 // Remove these side effects and their standalone chunk, not the 2D/3D renderers.
 const vr = 'd25bd147-2c59edc357c0e2372258.js'

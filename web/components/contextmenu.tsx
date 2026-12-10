@@ -52,6 +52,7 @@ import { initialFilter, TagColors } from './config'
 export default interface ContextMenuProps {
   background: Boolean
   target: OrgRoamNode | string | null
+  previewNodeId?: string | number
   nodeType?: string
   coordinates: { [direction: string]: number | undefined }
   handleLocal: (node: OrgRoamNode, add: string) => void
@@ -175,14 +176,11 @@ export const ContextMenu = (props: ContextMenuProps) => {
                             </Box>
                         </MenuItem> */}
 
-              <MenuItem
-                icon={<ViewIcon />}
-                onClick={() => {
-                  setPreviewNode(target)
-                }}
-              >
-                Preview
-              </MenuItem>
+              {target && target.id !== props.previewNodeId && (
+                <MenuItem icon={<ViewIcon />} onClick={() => setPreviewNode(target)}>
+                  Preview
+                </MenuItem>
+              )}
               {target?.level === 0 && (
                 <MenuItem
                   closeOnSelect={false}

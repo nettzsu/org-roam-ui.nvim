@@ -31,15 +31,14 @@ export const ThemeSelect = () => {
         >
           {emacsTheme[0]}
         </MenuButton>
-        <MenuList minW={10} zIndex="popover" bgColor="gray.200">
-          <MenuItem
-            onClick={() => ''}
-            justifyContent="space-between"
-            alignItems="center"
-            display="flex"
-          >
-            <Box height={6} width={6}></Box>
-          </MenuItem>
+        <MenuList
+          minW={10}
+          maxH="min(40vh, 18rem)"
+          overflowY="auto"
+          overscrollBehaviorY="contain"
+          zIndex="popover"
+          bgColor="gray.200"
+        >
           {Object.keys(themes).map((theme: string, i: number) => (
             <MenuItem
               key={theme}

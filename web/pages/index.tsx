@@ -709,6 +709,7 @@ export function GraphPage() {
               //contextMenuRef={contextMenuRef}
               scope={scope}
               target={contextMenuTarget}
+              previewNodeId={previewNode?.id}
               background={false}
               coordinates={contextPos}
               handleLocal={handleLocal}

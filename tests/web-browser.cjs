@@ -108,6 +108,14 @@ async function run() {
     body: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
   })
   await wait(`document.querySelector('img[src^="/img/"]')?.naturalWidth === 1`)
+  await js(`document.querySelector('[aria-label="Options"]').click()`)
+  const menuItem = (label) =>
+    `Array.from(document.querySelectorAll('[role="menuitem"]')).find(e => e.textContent.trim() === ${JSON.stringify(label)} && e.getClientRects().length)`
+  await wait(menuItem('Open local graph'))
+  assert.equal(await js(`Boolean(${menuItem('Preview')})`), false, 'already previewing this node')
+  await js(
+    `document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); document.body.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))`,
+  )
   await js(`document.querySelector('[aria-label="Settings"]')?.click()`)
   const toggle = (label) =>
     `Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(label)})`
@@ -116,6 +124,43 @@ async function run() {
   await wait(`document.querySelector('.scene-container canvas') && ${toggle('3D')}`)
   await js(toggle('3D') + '.click()')
   await wait(`document.querySelector('.force-graph-container canvas')`)
+  await js(toggle('Visual') + '.click()')
+  const themeButton = `Array.from(document.querySelectorAll('button')).find(b => b.parentElement?.firstElementChild?.textContent === 'Theme')`
+  await wait(themeButton)
+  const list = `document.getElementById((${themeButton}).getAttribute('aria-controls'))`
+  for (const offset of [2, 1]) {
+    await js(`(${themeButton}).click()`)
+    await wait(`(${list})?.querySelector('[role="menuitem"]')`)
+    const labels = await js(
+      `Array.from((${list}).querySelectorAll('[role="menuitem"]'), e => e.textContent.trim())`,
+    )
+    assert.ok(labels.every(Boolean), 'no empty theme option')
+    await sleep(350) // Wait for the accordion and popup to finish positioning.
+    const point = await js(
+      `(() => { const r = (${list}).getBoundingClientRect(); return {x:Math.round(r.x + 30), y:Math.round(r.y + 30)} })()`,
+    )
+    if (!wc.debugger.isAttached()) wc.debugger.attach()
+    await wc.debugger.sendCommand('Input.dispatchMouseEvent', {
+      type: 'mouseWheel',
+      ...point,
+      deltaY: 10000,
+      deltaX: 0,
+    })
+    await wait(
+      `(${list}).scrollTop > 0 && (${list}).scrollHeight - (${list}).clientHeight - (${list}).scrollTop < 2`,
+    )
+    await sleep(350)
+    const button = `Array.from((${list}).querySelectorAll('[role="menuitem"]')).at(-${offset})`
+    const hit = await js(
+      `(() => {const e=${button}, r=e.getBoundingClientRect(); const x=Math.round(r.x+r.width/2), y=Math.round(r.y+r.height/2);return {x,y,visible:e.contains(document.elementFromPoint(x,y))}})()`,
+    )
+    assert.ok(hit.visible, 'bottom theme remains clickable after wheel scrolling settles')
+    for (const type of ['mouseDown', 'mouseUp'])
+      wc.sendInputEvent({ type, x: hit.x, y: hit.y, button: 'left', clickCount: 1 })
+    await wait(`(${themeButton}).textContent.trim() === ${JSON.stringify(labels.at(-offset))}`)
+    if (await js(`(${themeButton}).getAttribute('aria-expanded') === 'true'`))
+      await js(`(${themeButton}).click()`)
+  }
   assert.deepEqual(remote, [])
   assert.deepEqual(errors, [])
   assert.equal(await js('navigator.serviceWorker.getRegistrations().then(rs=>rs.length)'), 0)
