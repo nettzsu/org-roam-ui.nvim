@@ -31,6 +31,25 @@ the obsolete Next file-reader API, and unused VR startup imports are excluded.
 2D and 3D remain available in Settings. For an optional end-to-end test, run
 `electron ../tests/web-browser.cjs` with a working graphical backend.
 
+## Verify the upstream export from editable source
+
+The upstream [source revision](https://github.com/org-roam/org-roam-ui/tree/895ee32c52c10deb168d19c54b8c4146f1aa854e) is the parent of the [build commit](https://github.com/org-roam/org-roam-ui/commit/5ac74960231db0bf7783c2ba7a19a60f582e91ab). The build commit and the revision pinned in `build.cjs` have the same `out/` Git tree: `5392251aff3f2630a7afb54dd5536bb2f3a1b040`.
+
+To rebuild the base frontend independently, use a **disposable** checkout of the upstream repository with Node 16.18.0 and Yarn Classic 1.22.19 (the versions used for verification):
+
+```sh
+git checkout --detach 895ee32c52c10deb168d19c54b8c4146f1aa854e
+# Discard the old generated export in this disposable checkout only.
+rm -rf out
+yarn install --frozen-lockfile
+yarn run build
+yarn run export
+```
+
+For Git dependencies, the upstream `.github/workflows/cd.yml` uses HTTPS instead of SSH. Use `yarn.lock` here, not `npm ci`: the two historical lockfiles differ.
+
+Next.js generates a new ID in `build/BUILD_ID`. During verification, 84 of the 88 upstream output files already matched at their original paths. Substituting the historical ID `6Q3_SCUKl8zGqWimdcq8f` for the newly generated ID in output paths and file contents made **all 88 files** identical, with no other normalization. Applying this port's `build.cjs` transformations to that independently rebuilt Git tree produced **all 86 files** in the port's `web/out/` byte-for-byte, including the third-party notices. This is a source-provenance check of the shipped assets, not a claim that the port normally builds the TSX files directly.
+
 ## Origin and license
 
 Based on **org-roam-ui** by Kirill Rogovoy, Thomas F. K. Jorna and contributors
