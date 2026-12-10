@@ -13,7 +13,11 @@ Start with Neovim 0.11+, a configured [orgmode](https://github.com/nvim-orgmode/
 Add this entry to your [lazy.nvim](https://github.com/folke/lazy.nvim) plugin list. With `node` on your `PATH`, restart Neovim and run `:RoamUIOpen`.
 
 ```lua
-{ 'nettzsu/org-roam-ui.nvim', dependencies = { 'chipsenkbeil/org-roam.nvim' }, lazy = false },
+{
+  'nettzsu/org-roam-ui.nvim',
+  dependencies = { 'chipsenkbeil/org-roam.nvim' },
+  lazy = false,
+},
 ```
 
 ### Nix / Home Manager
@@ -33,7 +37,8 @@ let
     };
     dependencies = [ pkgs.vimPlugins.org-roam-nvim ];
   };
-in {
+in
+{
   programs.neovim.plugins = [ org-roam-ui-nvim ];
   programs.neovim.extraPackages = [ pkgs.nodejs ];
 }
@@ -60,9 +65,18 @@ If you previously added this checkout to `runtimepath` manually, remove that lin
 
 ```lua
 require('org-roam-ui').setup({
-  node = 'node', port = 0, -- 0 picks a free port; use a fixed port for stable browser preferences
-  open_on_start = true, follow = true, update_on_save = true, sync_theme = false, -- keep the browser palette; use :RoamUITheme to import editor colors once
-  allow_delete = false, katex_macros = {}, custom_theme = {},
+  node = 'node',
+  -- 0 picks a free port; use a fixed port for stable browser preferences.
+  port = 0,
+  open_on_start = true,
+  follow = true,
+  update_on_save = true,
+
+  -- Keep the browser palette; use :RoamUITheme to import editor colors once.
+  sync_theme = false,
+  allow_delete = false,
+  katex_macros = {},
+  custom_theme = {},
 })
 ```
 
