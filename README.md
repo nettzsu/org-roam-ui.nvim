@@ -4,23 +4,42 @@
 
 Browser graph for [org-roam.nvim](https://github.com/chipsenkbeil/org-roam.nvim), using the [org-roam-ui](https://github.com/org-roam/org-roam-ui) frontend. Neovim owns the graph index and opens notes; a Node.js child serves the interface on loopback. Emacs, SQLite, a global npm install and a separate daemon are not needed.
 
-## Run from this checkout
+## Installation
 
-Requires a configured [orgmode](https://github.com/nvim-orgmode/orgmode) and [org-roam.nvim](https://github.com/chipsenkbeil/org-roam.nvim), the Org Tree-sitter parser, Neovim 0.11+ and Node.js (tested with Neovim 0.12 and Node 26). With the plugin checked out in `~/repos/org-roam-ui.nvim`:
+Start with Neovim 0.11+, a configured [orgmode](https://github.com/nvim-orgmode/orgmode) and [org-roam.nvim](https://github.com/chipsenkbeil/org-roam.nvim), and the Org Tree-sitter parser. The UI also needs Node.js. The browser assets ship with the plugin: no `npm install` or frontend build is required.
 
-```sh
-nvim --cmd 'set runtimepath^=~/repos/org-roam-ui.nvim' '+RoamUIOpen'
+### lazy.nvim
+
+Add this entry to your [lazy.nvim](https://github.com/folke/lazy.nvim) plugin list. With `node` on your `PATH`, restart Neovim and run `:RoamUIOpen`.
+
+```lua
+{ 'nettzsu/org-roam-ui.nvim', dependencies = { 'chipsenkbeil/org-roam.nvim' }, lazy = false },
 ```
 
-This keeps your normal Neovim configuration and does not install or activate a Home Manager generation. Inside an **already running** Neovim, use:
+### Nix / Home Manager
 
-```vim
-:set runtimepath^=~/repos/org-roam-ui.nvim
-:runtime plugin/org-roam-ui.lua
-:RoamUIOpen
+Add the UI to your existing Neovim configuration as a custom package pinned to a Git commit. Keep your existing Org plugins and parser; this example adds only the UI and Node.js.
+
+```nix
+{ pkgs, ... }:
+let
+  org-roam-ui-nvim = pkgs.vimUtils.buildVimPlugin {
+    pname = "org-roam-ui.nvim";
+    version = "unstable-d5d8e46";
+    src = builtins.fetchGit {
+      url = "https://github.com/nettzsu/org-roam-ui.nvim.git";
+      ref = "main";
+      rev = "d5d8e460eba2c37762d0a6738976af4cbae26c37";
+    };
+    dependencies = [ pkgs.vimPlugins.org-roam-nvim ];
+  };
+in {
+  programs.neovim.plugins = [ org-roam-ui-nvim ];
+  programs.neovim.extraPackages = [ pkgs.nodejs ];
+}
 ```
 
-For permanent use add the checkout to `runtimepath` during startup or install it as a local plugin with your existing plugin manager. Call `require('org-roam').setup(...)` as usual. UI setup is optional. Do not copy just the Lua directory: `server/` and `web/out/` are runtime assets.
+If you previously added this checkout to `runtimepath` manually, remove that line when switching to a managed installation. After applying your configuration, start a new Neovim session and run `:RoamUIOpen`.
 
 ## Try it
 
