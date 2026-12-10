@@ -1,10 +1,12 @@
 # org-roam-ui.nvim
 
-Browser graph for Neovim's `org-roam.nvim`, using the actual `org-roam-ui` frontend. Neovim owns the graph index and opens notes; a Node.js child serves the interface on loopback. Emacs, SQLite, a global npm install and a separate daemon are not needed.
+[![Neovim 0.11+](https://img.shields.io/badge/Neovim-0.11%2B-57A143)](https://neovim.io) [![License: GPLv3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+
+Browser graph for [org-roam.nvim](https://github.com/chipsenkbeil/org-roam.nvim), using the [org-roam-ui](https://github.com/org-roam/org-roam-ui) frontend. Neovim owns the graph index and opens notes; a Node.js child serves the interface on loopback. Emacs, SQLite, a global npm install and a separate daemon are not needed.
 
 ## Run from this checkout
 
-Requires a configured `orgmode` and `org-roam.nvim`, the Org Tree-sitter parser, Neovim 0.11+ and Node.js (tested with Neovim 0.12 and Node 26). With the plugin checked out in `~/repos/org-roam-ui.nvim`:
+Requires a configured [orgmode](https://github.com/nvim-orgmode/orgmode) and [org-roam.nvim](https://github.com/chipsenkbeil/org-roam.nvim), the Org Tree-sitter parser, Neovim 0.11+ and Node.js (tested with Neovim 0.12 and Node 26). With the plugin checked out in `~/repos/org-roam-ui.nvim`:
 
 ```sh
 nvim --cmd 'set runtimepath^=~/repos/org-roam-ui.nvim' '+RoamUIOpen'
@@ -61,4 +63,4 @@ For a real browser check, run `FIREFOX=/path/to/firefox node tests/browser-smoke
 
 The model and editor-to-browser integration tests use temporary Org notes. The model test uses the sibling checkouts `../orgmode` and `../org-roam.nvim`. The integration test prefers the installed Home Manager plugins (`site/pack/hm/start`) and falls back to the sibling checkouts. Override these paths with `ORGMODE_PATH` and `ORG_ROAM_PATH`. Use the Org parser built for the same orgmode version; mismatched highlight queries can prevent Neovim from opening notes. For the integration test set `ORG_PARSER_PATH` if the compiled parser is not under `~/.config/nvim/parser/org.so`.
 
-Upstream projects used here: `org-roam/org-roam-ui` at `2894dcbf56d2eca8d3cae2b1ae183f51724b5db6`, and the Neovim API from `chipsenkbeil/org-roam.nvim` at `aa41b86138d337c485b6cdcffa4b45a61d23edf1`. See LICENSE and the vendor notices for redistribution terms.
+Upstream projects used here: [org-roam/org-roam-ui](https://github.com/org-roam/org-roam-ui) at [`2894dcb`](https://github.com/org-roam/org-roam-ui/commit/2894dcbf56d2eca8d3cae2b1ae183f51724b5db6), and the Neovim API from [chipsenkbeil/org-roam.nvim](https://github.com/chipsenkbeil/org-roam.nvim) at [`aa41b86`](https://github.com/chipsenkbeil/org-roam.nvim/commit/aa41b86138d337c485b6cdcffa4b45a61d23edf1). See LICENSE and the vendor notices for redistribution terms.
