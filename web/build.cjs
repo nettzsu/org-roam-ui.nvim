@@ -77,6 +77,8 @@ edit(
 )
 files.delete('sw.js')
 files.delete('workbox-ea903bce.js')
+const notices = 'THIRD-PARTY-NOTICES.txt'
+files.set(notices, fs.readFileSync(path.join(__dirname, 'public', notices)))
 const out = path.join(__dirname, 'out')
 // All input/patch checks finish before replacing the generated directory.
 fs.rmSync(out, { recursive: true, force: true })

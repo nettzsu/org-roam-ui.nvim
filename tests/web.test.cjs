@@ -37,6 +37,15 @@ test('export is self-contained and does not ship the old note-caching worker or 
     assert.ok(bundle.includes(label), label)
 })
 
+test('export ships the frontend notices unchanged', () => {
+  const name = 'THIRD-PARTY-NOTICES.txt'
+  const notices = read(path.join(web, 'public', name))
+  assert.equal(read(path.join(out, name)), notices)
+  for (const required of ['Facebook, Inc.', 'katex@0.13.24', 'SIL OPEN FONT LICENSE', 'Reserved Font Name KaTeX_AMS']) {
+    assert.ok(notices.includes(required), required)
+  }
+})
+
 test('client uses the current HTTP(S) origin and encodes each path component exactly once', () => {
   assert.ok(fs.existsSync(path.join(web, 'util/bridge.js')), 'shared client transport exists')
   const { socketUrl, noteUrl, imageUrl } = require('../web/util/bridge')

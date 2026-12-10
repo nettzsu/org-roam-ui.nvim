@@ -38,3 +38,10 @@ Based on **org-roam-ui** by Kirill Rogovoy, Thomas F. K. Jorna and contributors
 License version 3 is reproduced in `LICENSE` and at the repository root.
 The vendored sources and prebuilt export have been modified for Neovim in this
 port (December 2026). Third-party libraries and fonts retain their own licenses.
+
+See [the frontend notices](public/THIRD-PARTY-NOTICES.txt) for package notices,
+icon artwork credits, and the KaTeX fonts' reserved names and OFL text. The
+build copies the same file into `out/`; keep it with redistributed exports.
+The package inventory includes dependencies from both historical lockfiles,
+including tools not necessarily present in the browser bundle. The Node helper's
+separate `ws` dependency carries its own `server/vendor/ws/LICENSE`.
